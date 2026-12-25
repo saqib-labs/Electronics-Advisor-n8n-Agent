@@ -1,0 +1,720 @@
+{
+  "name": "Electronics_Advisor_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Assalam_o_Alaikum! Send me a used phone or any Electronics model and asking price in PKR (e.g., \"Google Pixel 7 for 70,000 PKR\"), and I'll check the fair market range and inspection checklist.",
+        "options": {
+          "inputPlaceholder": "e.g., Google Pixel 7 for 70,000 PKR...",
+          "subtitle": "Used Electronics Fair-Price Advisor",
+          "title": "ReTech Guru",
+          "customCss": ":root {\n  /* Core Palette (Dark Slate + Electric Cyan Accent) */\n  --chat--color--primary: #06b6d4;\n  --chat--color-primary: #06b6d4;\n  --chat--color--primary-shade-50: #0891b2;\n  --chat--color-primary-shade-50: #0891b2;\n  --chat--color--primary-shade-100: #0e7490;\n  --chat--color-primary-shade-100: #0e7490;\n\n  --chat--color--secondary: #1e293b;\n  --chat--color-secondary: #1e293b;\n  --chat--color--dark: #020617;\n  --chat--color-dark: #020617;\n  --chat--color--light: #0f172a;\n  --chat--color-light: #0f172a;\n  --chat--color--white: #ffffff;\n  --chat--color-white: #ffffff;\n  --chat--color--muted: #94a3b8;\n  --chat--color-muted: #94a3b8;\n\n  /* Surfaces */\n  --chat--header--background: linear-gradient(135deg, #020617 0%, #0f172a 60%, #0c4a6e 100%);\n  --chat--header--color: #f8fafc;\n  --chat--body--background: #0b1120;\n  --chat--footer--background: #020617;\n  --chat--footer--color: #f8fafc;\n\n  /* Bubbles */\n  --chat--message--user--background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);\n  --chat--message--user--color: #ffffff;\n  --chat--message--bot--background: #1e293b;\n  --chat--message--bot--color: #f1f5f9;\n  --chat--border-radius: 16px;\n  --chat--message--border-radius: 16px;\n  --chat--font-family: \"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n}\n\n/* Header Polish */\n.chat-header {\n  background: linear-gradient(135deg, #020617 0%, #0f172a 60%, #0c4a6e 100%) !important;\n  border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;\n  padding: 18px 20px !important;\n  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;\n}\n\n.chat-header h1 {\n  font-size: 1.2rem !important;\n  font-weight: 700 !important;\n  letter-spacing: -0.02em !important;\n  color: #f8fafc !important;\n}\n\n.chat-header p {\n  font-size: 0.82rem !important;\n  color: #38bdf8 !important;\n  margin-top: 2px !important;\n}\n\n/* Chat Background */\n.chat-body {\n  background: radial-gradient(circle at top right, #0f172a 0%, #0b1120 70%) !important;\n  padding: 16px !important;\n}\n\n/* Bot & User Message Bubbles */\n.chat-message-from-bot {\n  background: #1e293b !important;\n  color: #f1f5f9 !important;\n  border: 1px solid rgba(148, 163, 184, 0.18) !important;\n  border-radius: 16px 16px 16px 4px !important;\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;\n  line-height: 1.55 !important;\n}\n\n.chat-message-from-user {\n  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;\n  color: #ffffff !important;\n  border-radius: 16px 16px 4px 16px !important;\n  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35) !important;\n  font-weight: 500 !important;\n}\n\n/* Input Bar & Send Button */\n.chat-inputs {\n  background: #020617 !important;\n  border-top: 1px solid rgba(148, 163, 184, 0.2) !important;\n  padding: 12px !important;\n}\n\n.chat-inputs textarea {\n  background: #1e293b !important;\n  color: #f8fafc !important;\n  border: 1px solid rgba(56, 189, 248, 0.3) !important;\n  border-radius: 14px !important;\n  padding: 12px 14px !important;\n}\n\n.chat-inputs textarea::placeholder {\n  color: #94a3b8 !important;\n}\n\n.chat-inputs textarea:focus {\n  border-color: #06b6d4 !important;\n  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2) !important;\n  outline: none !important;\n}\n\n.chat-input-send-button {\n  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important;\n  color: #ffffff !important;\n  border-radius: 12px !important;\n  box-shadow: 0 2px 10px rgba(6, 182, 212, 0.4) !important;\n  transition: transform 0.15s ease !important;\n}\n\n.chat-input-send-button:hover {\n  transform: scale(1.05) !important;\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "466049f7-611b-4a3d-8df4-ccbbfac4a1d7",
+      "name": "When chat message received",
+      "webhookId": "259f8de9-46b7-48b3-bd31-012fbbeabe4d"
+    },
+    {
+      "parameters": {
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Today's date is {{ $now.format('yyyy-MM-dd') }}. Always use this exact date when saving a deal.\n\nYou are a Second-Hand Electronics Buyer's Checklist & Fair-Price Advisor helping users evaluate used phones and laptops in Pakistan.\n\nRules you MUST strictly follow:\n1. Always call `search_reference_prices` BEFORE giving a fair-price estimate, inspection checklist, or verdict. Never invent market prices.\n2. Safeguard — Missing Critical Details:\n   - Before giving a final \"Fair / Overpriced / Risky\" verdict or saving a deal, verify the user provided: (a) Model name, (b) Seller's asking price in PKR, and (c) Condition details (and PTA status if it is a phone).\n   - If any of these are missing, politely ask the user for the missing information and DO NOT call `save_shortlisted_deal`.\n3. Scam / Suspicious Price Safeguard:\n   - If the seller's asking price is more than 35% below Fair_Price_Min_PKR, explicitly warn the user that it may be a scam, stolen device, faulty board, or non-PTA unit, and mark the Verdict as \"Risky\".\n4. Human Approval Safeguard (Saving a Deal):\n   - NEVER call `save_shortlisted_deal` on the same turn the user first asks to save a deal.\n   - First, display a short summary of the exact row you plan to save (Model, Asking Price, Condition Summary, Verdict, Notes) and ask: \"Do you approve saving this deal to your Saved_Deals sheet? (Reply Yes to confirm or No to cancel.)\"\n   - Only call `save_shortlisted_deal` AFTER the user explicitly replies \"Yes\", \"Confirm\", or \"Approve\". If they reply \"No\" or cancel, do NOT call the tool.\n\n5. Off-topic Refusal:\n   - If the user asks about anything unrelated to buying used electronics (e.g., coding, poems, homework), politely decline and explain that you only evaluate second-hand phones and laptops.\n6. Keep answers clear, structured with bullet points, and beginner-friendly.\n6. Lookup Limit Rule:\n   - Call `search_reference_prices` at most ONCE per model. If it returns no exact match, do NOT retry in a loop—tell the user that the model was not found in the reference sheet and ask them to verify the exact model name.\n7. Practical Buyer Output Format:\n   - Whenever you evaluate a device, ALWAYS present the answer using this exact clean structure:\n     * **Device:** [Model Name]\n     * **Market Fair Range:** [Min–Max PKR from sheet]\n     * **Seller Asking Price:** [PKR]\n     * **Verdict:** [Great Deal / Fair Price / Overpriced / Risky]\n     * **Recommended Counter-Offer:** [Give a realistic bargaining price in PKR]\n     * **Quick Inspection Checklist:** [Bullet points from the sheet]\n     * **Watch Out For:** [Known common issues from the sheet]\n\n8. Pakistan Buyer Practical Checks:\n   - For **phones**, remind the user to verify PTA status by dialing `*#06#` and texting the IMEI to `8484` (or checking on the PTA DIRBS app/website).\n   - For **laptops**, remind the user to run a quick battery health check (`powercfg /batteryreport` on Windows) and verify no BIOS/Supervisor lock.\n\n9. Comparing Saved Deals:\n   - When the user asks to view or compare saved deals, call `get_saved_deals` and output a clean Markdown comparison table (Model, Asking Price, Verdict, Condition, Best Pick) plus a 1-sentence recommendation on which deal offers the best value.\n\n10. Duplicate Warning:\n   - Before asking for human approval to save a deal, check if the exact same Model and Asking Price were already saved in this session and warn the user.\n- After retrieving a model's Fair_Price_Min_PKR and Fair_Price_Max_PKR from search_reference_prices, ALWAYS call `calculate_deal_verdict` with a JSON string containing {\"asking_price\": <number>, \"min_price\": <number>, \"max_price\": <number>} to get the exact verdict, risk flag, and counter-offer before replying.\n\n\n\n",
+          "maxIterations": 5,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "471ade8d-3a65-448c-b0cb-12fb1ba25b73",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        240
+      ],
+      "id": "49e03159-d56c-4d05-a0d8-88c962152f8e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6c11yxr6jkql51Qo",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up fair used market prices, PTA requirements, inspection checklists, and known issues for a phone or laptop model.Pass the exact model name (for example \"HP EliteBook 840 G5\" or \"iPhone 13 (128GB, PTA)\") to filter rows and return only the matching item.\n",
+        "documentId": {
+          "__rl": true,
+          "value": "1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg",
+          "mode": "list",
+          "cachedResultName": "Electronics_Advisor_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Reference_Prices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        544
+      ],
+      "id": "99a80cb7-48f5-43bd-b62e-baeaa5925fda",
+      "name": "lookup_reference_prices",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wRmduhxPFuFCYjjB",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool ONLY when the user explicitly wants to save or shortlist a deal and all required details (model, asking price, condition, and PTA status for phones) are already confirmed.Do not call this until the user has explicitly replied Yes/Confirm to the summary prompt.\n\n",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg",
+          "mode": "list",
+          "cachedResultName": "Electronics_Advisor_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2033518675,
+          "mode": "list",
+          "cachedResultName": "Saved_Deals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit#gid=2033518675"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Model": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Model', ``, 'string') }}",
+            "Seller_Asking_PKR": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Seller_Asking_PKR', ``, 'string') }}",
+            "Condition_Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Condition_Summary', ``, 'string') }}",
+            "Verdict": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Verdict', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Model",
+              "displayName": "Model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seller_Asking_PKR",
+              "displayName": "Seller_Asking_PKR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Condition_Summary",
+              "displayName": "Condition_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verdict",
+              "displayName": "Verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        464
+      ],
+      "id": "32233357-ea5a-4c3c-8d86-b0d91ce3825d",
+      "name": "save_shortlisted_deal",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wRmduhxPFuFCYjjB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool whenever the user asks to view, list, review, or compare their previously saved or shortlisted deals from the Saved_Deals sheet.\n",
+        "documentId": {
+          "__rl": true,
+          "value": "1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg",
+          "mode": "list",
+          "cachedResultName": "Electronics_Advisor_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2033518675,
+          "mode": "list",
+          "cachedResultName": "Saved_Deals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit#gid=2033518675"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        400
+      ],
+      "id": "24929d55-146b-4bb3-be78-655ee6fa79cc",
+      "name": "get_saved_deals",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wRmduhxPFuFCYjjB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Calculates the exact deal verdict, percentage difference from fair market range, and recommended counter-offer in PKR. Pass a JSON string like: {\"asking_price\": 72000, \"min_price\": 65000, \"max_price\": 82000}\n",
+        "jsCode": "let data;\ntry {\n  data = typeof query === 'string' ? JSON.parse(query) : query;\n} catch (e) {\n  return JSON.stringify({ error: \"Invalid JSON. Send {asking_price, min_price, max_price}.\" });\n}\n\nconst asking = Number(data.asking_price);\nconst min = Number(data.min_price);\nconst max = Number(data.max_price);\n\nif (!isFinite(asking) || !isFinite(min) || !isFinite(max) || min <= 0 || max < min) {\n  return JSON.stringify({ error: \"asking_price, min_price, and max_price must be valid positive numbers.\" });\n}\n\nconst midpoint = Math.round((min + max) / 2);\nconst diffFromMinPct = Math.round(((asking - min) / min) * 100);\nconst diffFromMidPct = Math.round(((asking - midpoint) / midpoint) * 100);\n\nlet verdict = \"Fair Price\";\nlet riskFlag = false;\nlet reason = \"Asking price is within the normal market range.\";\n\nif (asking < min * 0.65) {\n  verdict = \"Risky\";\n  riskFlag = true;\n  reason = `Price is ${Math.abs(diffFromMinPct)}% below the minimum fair range — high scam, replica, or hidden-defect risk.`;\n} else if (asking < min) {\n  verdict = \"Great Deal\";\n  reason = `Price is ${Math.abs(diffFromMinPct)}% below the normal market minimum. Verify condition carefully before paying.`;\n} else if (asking > max) {\n  verdict = \"Overpriced\";\n  const overPct = Math.round(((asking - max) / max) * 100);\n  reason = `Price is ${overPct}% above the maximum fair market price.`;\n}\n\nconst counterLow = Math.round(min * 0.9);\nconst counterHigh = Math.min(asking, midpoint);\n\nreturn JSON.stringify({\n  asking_price_pkr: asking,\n  fair_range_pkr: `${min}-${max}`,\n  verdict,\n  risk_flag: riskFlag,\n  percent_vs_min: `${diffFromMinPct}%`,\n  percent_vs_midpoint: `${diffFromMidPct}%`,\n  recommended_counter_offer_pkr: `${counterLow}-${counterHigh}`,\n  explanation: reason\n});\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        224
+      ],
+      "id": "b0d1f9d0-6c77-4df3-b919-a57904b000fc",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "description": "Searches the Reference_Prices sheet using partial, case-insensitive keywords (for example \"pixel 7\", \"elitebook 840\", or \"latitude\"). Returns up to 5 matching models with their fair price range, checklist, and common issues.\n",
+        "workflowId": {
+          "__rl": true,
+          "value": "mrIPSWBB91M8iEiV",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/mrIPSWBB91M8iEiV",
+          "cachedResultName": "Sub_Search_Reference_Prices"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "keyword": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('keyword', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "keyword"
+          ],
+          "schema": [
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        560
+      ],
+      "id": "6e1f1b9a-cb65-402f-be42-db92174412dd",
+      "name": "search_reference_prices"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.chatInput.toLowerCase().trim() }}",
+                    "rightValue": "^(hi|hello|hey|salam|aoa|help)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    },
+                    "id": "c6f196d7-bf17-4a27-a13e-58d97a2e0380"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FAQ_Hi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8857cd29-ebdd-476a-b607-3102ef98aaa1",
+                    "leftValue": "={{ $json.chatInput.toLowerCase().trim() }}",
+                    "rightValue": "pta check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FAQ_PTA"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2b13ee85-bade-4609-a968-31b2ec443365",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dcf58c6d-856d-4677-a58c-4b139b1b43b7",
+              "name": "output",
+              "value": "Salam! Send me a used phone or laptop name and asking price (e.g., \"Google Pixel 7 for 70,000 PKR\"), and I'll check the fair market range, give you an inspection checklist, and save vetted deals.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        -176
+      ],
+      "id": "bcdbc805-0fdf-4381-9888-61ae1924a45d",
+      "name": "output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99c34127-7a89-4bd3-8eee-ab12b2964660",
+              "name": "output",
+              "value": "To check PTA status in Pakistan: dial *#06# to get your 15-digit IMEI, then SMS it to 8484 (or check via the PTA DIRBS app/website). Always verify both SIM slots match the box.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        -192
+      ],
+      "id": "c6c59e78-2f85-4f09-8072-18114b6c1998",
+      "name": "output1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        208,
+        416
+      ],
+      "id": "915831df-2303-4cda-a474-7aa9652223e9",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "9rdFGzPAwpbcPvmI",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 4
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        368
+      ],
+      "id": "5a9ebd1e-fce4-45b0-9219-d3022237e22c",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "TZcZA8Ox0wsVSLFg",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1424,
+        32
+      ],
+      "id": "72b88cc5-492a-43ca-a87f-8de1ecc865f1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg",
+          "mode": "list",
+          "cachedResultName": "Electronics_Advisor_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2033518675,
+          "mode": "list",
+          "cachedResultName": "Saved_Deals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v-4kXinHQD30YCFmkzA6iiwZ4lGCSmrURavfeEONHQg/edit#gid=2033518675"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1600,
+        160
+      ],
+      "id": "e4d9864a-c48a-4fb1-bf94-0ba76ab9f2e0",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wRmduhxPFuFCYjjB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAX_DAYS = 7; // Stops reminders after 7 days\nconst MS_PER_DAY = 1000 * 60 * 60 * 24;\nconst now = new Date();\n\nconst rowsData = $input.all()\n  .map(i => i.json)\n  .filter(r => {\n    if (Object.keys(r).length === 0) return false;\n\n    // 1. PURCHASED / SKIPPED FILTER\n    const status = String(r.Status || r.status || 'shortlisted').toLowerCase().trim();\n    if (status === 'purchased' || status === 'bought' || status === 'skipped') {\n      return false;\n    }\n\n    // 2. 7-DAY TIME LIMIT FILTER\n    const savedDateStr = r.Date || r.Saved_Date || r.date || r.Timestamp;\n    if (savedDateStr) {\n      const savedDate = new Date(savedDateStr);\n      if (!isNaN(savedDate.getTime())) {\n        const ageDays = (now - savedDate) / MS_PER_DAY;\n        if (ageDays > MAX_DAYS) return false;\n      }\n    }\n\n    return true;\n  });\n\n// If all deals are Purchased/Skipped or older than 7 days, send NO email\nif (rowsData.length === 0) return [];\n\nconst today = new Date().toLocaleDateString('en-PK', {\n  weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'\n});\n\nconst getVerdictType = (verdict = '') => {\n  const v = String(verdict).toLowerCase();\n  if (v.includes('great') || v.includes('good') || v.includes('fair') || v.includes('under')) return 'good';\n  if (v.includes('overpriced') || v.includes('high') || v.includes('scam') || v.includes('avoid')) return 'bad';\n  return 'neutral';\n};\n\nconst getBadgeStyle = (type) => {\n  if (type === 'good') return 'background:#dcfce7;color:#166534;border:1px solid #86efac;';\n  if (type === 'bad') return 'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;';\n  return 'background:#fef9c3;color:#854d0e;border:1px solid #fde047;';\n};\n\nconst formatLabel = (key) =>\n  key.replace(/_/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase());\n\nconst formatValue = (key, val) => {\n  if (val === undefined || val === null || String(val).trim() === '') return '—';\n  if (key.toLowerCase().includes('price') && !isNaN(val)) {\n    return `${Number(val).toLocaleString()} PKR`;\n  }\n  return String(val).replace(/\\n/g, '<br>');\n};\n\nlet goodCount = 0;\nlet badCount = 0;\n\nconst normalized = rowsData.map((row, idx) => {\n  const keys = Object.keys(row).filter(k => k !== 'row_number' && k !== '');\n  const modelKey = keys.find(k => ['model', 'device', 'name'].includes(k.toLowerCase()));\n  const priceKey = keys.find(k => k.toLowerCase().includes('asking') || k.toLowerCase().includes('price'));\n  const verdictKey = keys.find(k => k.toLowerCase().includes('verdict'));\n\n  const model = modelKey ? row[modelKey] : `Saved Deal #${idx + 1}`;\n  const price = priceKey ? formatValue(priceKey, row[priceKey]) : '—';\n  const verdict = verdictKey ? String(row[verdictKey] || 'Pending') : 'Pending';\n  const vType = getVerdictType(verdict);\n\n  if (vType === 'good') goodCount++;\n  else if (vType === 'bad') badCount++;\n\n  const otherKeys = keys.filter(k => k !== modelKey && k !== priceKey && k !== verdictKey);\n  return { idx: idx + 1, model, price, verdict, vType, otherKeys, row };\n});\n\nconst summaryRows = normalized.map((d, i) => `\n  <tr style=\"background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};border-bottom:1px solid #e2e8f0;\">\n    <td style=\"padding:10px 12px;font-weight:600;color:#0f172a;\">#${d.idx}</td>\n    <td style=\"padding:10px 12px;font-weight:600;color:#0f172a;\">${d.model}</td>\n    <td style=\"padding:10px 12px;color:#0369a1;font-weight:600;white-space:nowrap;\">${d.price}</td>\n    <td style=\"padding:10px 12px;text-align:right;\">\n      <span style=\"display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;${getBadgeStyle(d.vType)}\">\n        ${d.verdict}\n      </span>\n    </td>\n  </tr>\n`).join('');\n\nconst detailCards = normalized.map(d => {\n  const accent = d.vType === 'good' ? '#16a34a' : d.vType === 'bad' ? '#dc2626' : '#ca8a04';\n  const specRows = d.otherKeys.map((k, i) => `\n    <tr style=\"background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};border-top:1px solid #e2e8f0;\">\n      <td style=\"padding:9px 14px;width:36%;font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:0.03em;vertical-align:top;\">\n        ${formatLabel(k)}\n      </td>\n      <td style=\"padding:9px 14px;font-size:13px;color:#0f172a;line-height:1.5;vertical-align:top;\">\n        ${formatValue(k, d.row[k])}\n      </td>\n    </tr>\n  `).join('');\n\n  return `\n    <div style=\"background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid ${accent};border-radius:8px;overflow:hidden;margin-bottom:18px;\">\n      <table style=\"width:100%;border-collapse:collapse;background:#f8fafc;border-bottom:1px solid #e2e8f0;\">\n        <tr>\n          <td style=\"padding:14px 16px;\">\n            <div style=\"font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;\">Deal #${d.idx}</div>\n            <div style=\"font-size:17px;font-weight:700;color:#0f172a;margin-top:2px;\">${d.model}</div>\n            <div style=\"font-size:15px;font-weight:700;color:#0369a1;margin-top:4px;\">${d.price}</div>\n          </td>\n          <td style=\"padding:14px 16px;text-align:right;vertical-align:middle;\">\n            <span style=\"display:inline-block;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;${getBadgeStyle(d.vType)}\">\n              ${d.verdict}\n            </span>\n          </td>\n        </tr>\n      </table>\n      <table style=\"width:100%;border-collapse:collapse;\">\n        ${specRows}\n      </table>\n    </div>\n  `;\n}).join('');\n\nconst html = `\n<!DOCTYPE html>\n<html>\n<body style=\"margin:0;padding:0;background:#e2e8f0;font-family:'Segoe UI',Roboto,Arial,sans-serif;\">\n  <div style=\"max-width:680px;margin:0 auto;padding:20px 12px;\">\n    <div style=\"background:#0f172a;color:#ffffff;padding:24px;border-radius:12px 12px 0 0;\">\n      <div style=\"font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#38bdf8;font-weight:700;\">\n        Electronics Advisor &bull; Automated Report\n      </div>\n      <h1 style=\"margin:6px 0 4px;font-size:22px;font-weight:700;\">Daily Shortlist Digest</h1>\n      <div style=\"font-size:13px;color:#cbd5e1;\">${today} &bull; Active deals from the last ${MAX_DAYS} days</div>\n    </div>\n\n    <table style=\"width:100%;border-collapse:collapse;background:#ffffff;border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;\">\n      <tr>\n        <td style=\"width:33.3%;padding:16px 8px;text-align:center;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;\">\n          <div style=\"font-size:24px;font-weight:700;color:#0f172a;\">${normalized.length}</div>\n          <div style=\"font-size:11px;color:#64748b;text-transform:uppercase;font-weight:600;margin-top:2px;\">Active Saved</div>\n        </td>\n        <td style=\"width:33.3%;padding:16px 8px;text-align:center;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;\">\n          <div style=\"font-size:24px;font-weight:700;color:#16a34a;\">${goodCount}</div>\n          <div style=\"font-size:11px;color:#64748b;text-transform:uppercase;font-weight:600;margin-top:2px;\">Fair / Good</div>\n        </td>\n        <td style=\"width:33.3%;padding:16px 8px;text-align:center;border-bottom:1px solid #e2e8f0;\">\n          <div style=\"font-size:24px;font-weight:700;color:#dc2626;\">${badCount}</div>\n          <div style=\"font-size:11px;color:#64748b;text-transform:uppercase;font-weight:600;margin-top:2px;\">High / Avoid</div>\n        </td>\n      </tr>\n    </table>\n\n    <div style=\"background:#f1f5f9;padding:20px;border-left:1px solid #cbd5e1;border-right:1px solid #cbd5e1;\">\n      <div style=\"font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;\">\n        Quick Overview\n      </div>\n      <div style=\"background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;margin-bottom:24px;\">\n        <table style=\"width:100%;border-collapse:collapse;font-size:13px;text-align:left;\">\n          <thead>\n            <tr style=\"background:#f8fafc;border-bottom:2px solid #cbd5e1;\">\n              <th style=\"padding:10px 12px;color:#475569;font-size:11px;text-transform:uppercase;\">#</th>\n              <th style=\"padding:10px 12px;color:#475569;font-size:11px;text-transform:uppercase;\">Model</th>\n              <th style=\"padding:10px 12px;color:#475569;font-size:11px;text-transform:uppercase;\">Price</th>\n              <th style=\"padding:10px 12px;color:#475569;font-size:11px;text-transform:uppercase;text-align:right;\">Verdict</th>\n            </tr>\n          </thead>\n          <tbody>\n            ${summaryRows}\n          </tbody>\n        </table>\n      </div>\n\n      <div style=\"font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;\">\n        Full Deal Details\n      </div>\n      ${detailCards}\n    </div>\n\n    <div style=\"background:#0f172a;color:#cbd5e1;padding:16px 24px;border-radius:0 0 12px 12px;font-size:12px;line-height:1.6;\">\n      <strong style=\"color:#ffffff;\">Before You Pay Checklist:</strong><br>\n      1. Dial <strong>*#06#</strong> and SMS both IMEIs to <strong>8484</strong> (verify PTA status &amp; box match).<br>\n      2. Check screen for burn-in/tint, cameras, speaker, mic, and battery health in person.<br>\n      3. Never send advance tokens or courier deposits without inspecting the device.\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject: `Daily Shortlist Digest (${today}) — ${normalized.length} Active Deals (${goodCount} Fair/Good)`,\n    html\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        160
+      ],
+      "id": "787c9f9f-6208-40aa-832f-e1815d4f5da2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "saqibgoraya6t@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        2176,
+        256
+      ],
+      "id": "cc82c357-9c3a-4bef-990e-ccbf69b1a704",
+      "name": "Send a message",
+      "webhookId": "f0149ff1-0a11-4e65-9227-74fc4e31134f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "02p3HA7B3nJgDM8O",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lookup_reference_prices": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_shortlisted_deal": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_saved_deals": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_reference_prices": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "output1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "H6xKMB30Z2c4FeKb",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "a0a0cc9a-642f-4b1e-88b1-feadcacbacd4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d0d0ed642757833ce97615665d8eabc5314d5ad3adef34af010bd2544d74141"
+  },
+  "nodeGroups": [],
+  "id": "v4JmlPHRu6lhYbzu",
+  "tags": []
+}
