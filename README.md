@@ -1,9 +1,19 @@
-# Second-Hand Electronics Buyer's Checklist & Fair-Price Advisor (n8n)
+# ReTech Guru — Used Electronics Fair-Price Advisor (n8n)
 
-An automated AI agent built in **n8n** for the Pakistani second-hand electronics market. It evaluates fair market prices in PKR, provides tailored device inspection checklists, routes common FAQs with zero AI tokens, maintains persistent chat memory, and sends a daily HTML shortlist digest via Gmail.
+**ReTech Guru** is an automated AI agent built in **n8n** for the Pakistani second-hand electronics market. It evaluates fair market prices in PKR for used phones and other electronics, provides tailored device inspection checklists, routes common FAQs with zero AI tokens, maintains persistent chat memory, and sends a daily HTML shortlist digest via Gmail.
 
 **Author:** Muhammad Saqib  
-**Live Hosted Chat Demo:** [Open PK Electronics Advisor](https://muhammadsaqib.app.n8n.cloud/webhook/259f8de9-46b7-48b3-bd31-012fbbeabe4d/chat)
+**Live Hosted Chat Demo:** [Open ReTech Guru](https://muhammadsaqib.app.n8n.cloud/webhook/259f8de9-46b7-48b3-bd31-012fbbeabe4d/chat)
+
+---
+
+## Hosted Chat Interface
+
+- **Title:** ReTech Guru
+- **Subtitle:** Used Electronics Fair-Price Advisor
+- **Initial Greeting:** *"Assalam_o_Alaikum! Send me a used phone or any Electronics model and asking price in PKR (e.g., "Google Pixel 7 for 70,000 PKR"), and I'll check the fair market range and inspection checklist."*
+- **Input Placeholder:** `e.g., Google Pixel 7 for 70,000 PKR...`
+- **Design:** Custom dark-mode CSS featuring a slate gradient header, glowing cyan user bubbles, and a mobile-first responsive layout.
 
 ---
 
@@ -18,7 +28,6 @@ An automated AI agent built in **n8n** for the Pakistani second-hand electronics
   - Quick Overview comparison table with color-coded verdict badges
   - Detailed vertical deal cards with all device fields and a PTA safety checklist
 - **Smart Anti-Spam Filtering:** Automatically excludes deals marked **`Purchased`**, **`Bought`**, or **`Skipped`** in the `Status` column, and automatically expires deals older than **7 days** (`MAX_DAYS = 7`). If no active deals remain, no email is sent.
-- **Custom Dark-Mode Hosted Chat UI:** Styled with custom CSS featuring a dark-slate gradient header, glowing cyan user bubbles, and mobile-first responsive layout.
 
 ---
 
@@ -58,3 +67,6 @@ Both pipelines live inside a single merged master workflow (**`Electronics_Advis
 - **Data Store:** Google Sheets (`Electronics_Advisor_DB`)
 - **Notifications:** Gmail API (Responsive HTML/Inline CSS)
 - **Frontend:** n8n Hosted Chat with custom CSS
+```[cite: 4]
+
+Replace your old `README.md` text with this and click **`Commit changes`** on GitHub.
